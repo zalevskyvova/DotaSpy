@@ -92,18 +92,3 @@ Open `http://127.0.0.1:8000` in your browser.
 ```bash
 pytest
 ```
-
----
-
-## Deployment on Heroku
-
-Room state is stored in memory, so the app runs with a single Uvicorn worker (`--workers 1` in `Procfile` and `WEB_CONCURRENCY=1`).
-
-```bash
-heroku login
-heroku git:remote -a dotaspy
-heroku config:set WEB_CONCURRENCY=1 -a dotaspy
-git push heroku main
-```
-
-Once deployed, the app is available at [https://dotaspy-989dea310c4d.herokuapp.com/](https://dotaspy-989dea310c4d.herokuapp.com/).
