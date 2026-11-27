@@ -60,7 +60,7 @@ class Room:
         connected_ids = [p.id for p in self.players.values() if p.connected]
         pool_ids = connected_ids if len(connected_ids) >= 2 else list(self.players.keys())
         if len(pool_ids) < 2:
-            return False, "Для роздачі потрібно щонайменше 2 гравці в кімнаті."
+            return False, "Need at least 2 players in the room to deal a round"
 
         self.spy_id = random.choice(pool_ids)
         order = list(pool_ids)
@@ -195,7 +195,7 @@ def ensure_player_in_room(room: Room, player_id: str, name: str | None = None) -
         p.last_seen = now
         return p
 
-    display_name = (name or "").strip()[:24] or f"Гравець {len(room.players) + 1}"
+    display_name = (name or "").strip()[:24] or f"Player {len(room.players) + 1}"
     is_first = len(room.players) == 0
     p = Player(id=player_id, name=display_name, is_host=is_first, connected=True, last_seen=now)
     room.players[player_id] = p
@@ -206,7 +206,7 @@ def ensure_player_in_room(room: Room, player_id: str, name: str | None = None) -
 
 @app.post("/api/rooms/create")
 async def create_room(req: CreateRoomRequest) -> JSONResponse:
-    name = req.name.strip() or "Хост"
+    name = req.name.strip() or "Host"
     code = generate_room_code()
     pid = (req.player_id or "").strip() or generate_player_id()
     room = Room(code=code, host_id=pid)
@@ -219,13 +219,13 @@ async def create_room(req: CreateRoomRequest) -> JSONResponse:
 async def join_room(req: JoinRoomRequest) -> JSONResponse:
     code = normalize_room_code(req.room_code)
     if not code:
-        return JSONResponse({"error": "Введіть код кімнати."}, status_code=400)
+        return JSONResponse({"error": "Enter a room code"}, status_code=400)
 
     pid = (req.player_id or "").strip() or generate_player_id()
-    name = req.name.strip() or f"Гравець {random.randint(10, 99)}"
+    name = req.name.strip() or f"Player {random.randint(10, 99)}"
 
     if code not in ROOMS:
-        # Автоматично відновлюємо або створюємо кімнату за цим кодом, щоб не було 404 після перезапуску
+        # Automatically restore or create room for this code so restarts never cause 404
         ROOMS[code] = Room(code=code, host_id=pid)
 
     room = ROOMS[code]
@@ -238,7 +238,7 @@ async def join_room(req: JoinRoomRequest) -> JSONResponse:
 async def get_room_state(room_code: str, player_id: str, name: str = "") -> JSONResponse:
     code = normalize_room_code(room_code)
     if not code:
-        return JSONResponse({"error": "Невірний код кімнати."}, status_code=400)
+        return JSONResponse({"error": "Invalid room code"}, status_code=400)
 
     if code not in ROOMS:
         ROOMS[code] = Room(code=code, host_id=player_id)
@@ -253,7 +253,7 @@ async def room_http_action(room_code: str, req: RoomActionRequest) -> JSONRespon
     code = normalize_room_code(room_code)
     room = ROOMS.get(code)
     if not room:
-        return JSONResponse({"error": "Кімнату не знайдено."}, status_code=404)
+        return JSONResponse({"error": "Room not found"}, status_code=404)
 
     ensure_player_in_room(room, req.player_id)
 
@@ -267,7 +267,7 @@ async def room_http_action(room_code: str, req: RoomActionRequest) -> JSONRespon
     if req.action == "deal_round":
         if req.player_id != room.host_id:
             return JSONResponse(
-                {"error": "Тільки хост кімнати може роздати новий предмет."},
+                {"error": "Only the room host can deal a new round"},
                 status_code=403,
             )
         ok, err = room.deal_new_round()
@@ -328,7 +328,7 @@ async def room_websocket(websocket: WebSocket, room_code: str, player_id: str) -
 
             if action == "deal_round":
                 if player_id != room.host_id:
-                    await send_error(websocket, "Тільки хост кімнати може роздати новий предмет.")
+                    await send_error(websocket, "Only the room host can deal a new round")
                     continue
                 ok, err = room.deal_new_round()
                 if not ok:
