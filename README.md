@@ -22,7 +22,7 @@ A real-time Dota 2 Spyfall web app for friends in voice chat. Create a private r
 
 ## Features
 
-- **48 Dota 2 Items** — curated pool of iconic items with official Steam CDN artwork, gold cost, and category metadata, avoiding repeats until the pool cycles.
+- **112 Dota 2 Items (Patch 7.42)** — complete pool of active combined shop items (including 7.42 additions like Bloodslinger, Caduceus, Ristul's Devotion, Sabatons of Mordiggian, Skypiercer, and Starforge) with official Steam CDN artwork, gold cost, and category metadata, avoiding repeats until the pool cycles.
 - **Randomized Speaking Order** — every round assigns a shuffled turn index (`01`..`N`) to all connected players and highlights who speaks first.
 - **Real-Time Sync + Polling Fallback** — WebSocket updates with keep-alive pings, automatic reconnect, and background HTTP state polling for reliability on mobile and fluctuating networks.
 - **Card Privacy Cover** — one click toggles **Hide card / Show card** so nearby screens or streams do not leak your role.
@@ -45,7 +45,7 @@ A real-time Dota 2 Spyfall web app for friends in voice chat. Create a private r
 ```text
 DotaSpy/
 ├── app.py              # FastAPI server, REST endpoints, WebSocket room hub, game state
-├── items.py            # 48 Dota 2 items (id, name, category, cost, hint, icon URL)
+├── items.py            # 112 combined Dota 2 shop items (Patch 7.42) with icon URLs & metadata
 ├── test_app.py         # Automated WebSocket and HTTP room tests
 ├── static/
 │   ├── index.html      # Entry screen (with round preview) and active room UI
